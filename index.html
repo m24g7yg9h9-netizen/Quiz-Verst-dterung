@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Brasilien im Wandel – Geographie-Quiz</title>
+<style>
+  /* Grunddesign – die wichtigsten Farben lassen sich auch in SETTINGS ändern. */
+  :root{
+    --canvas:#f3f5ef;--surface:#fff;--ink:#172e2a;--muted:#52635d;
+    --accent:#17694f;--accent-dark:#104631;--accent-soft:#e5f2e9;
+    --warm:#f1d58a;--line:#d7e1d9;--danger:#a92b36;--danger-soft:#fff0f0;
+    --success:#176044;--success-soft:#eaf7ed;--shadow:0 12px 35px #17382c0d;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--ink);background:var(--canvas);font-synthesis:none;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(145deg,#e4eee6 0%,var(--canvas) 48%,#faf8f0 100%);line-height:1.55}
+  button,input,select{font:inherit}
+  button{cursor:pointer;touch-action:manipulation}
+  button:disabled{cursor:default}
+  button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
+    outline:3px solid #a45b0e;outline-offset:3px
+  }
+  h1,h2,h3,p{margin:0}
+  h1,h2,h3{line-height:1.2;letter-spacing:-.025em}
+  h1:focus,h2:focus,h3:focus{outline:none}
+  .shell{width:min(100%,850px);padding:24px max(16px,env(safe-area-inset-right)) 30px max(16px,env(safe-area-inset-left));margin:auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;font-size:.88rem;color:var(--muted);font-weight:650}
+  .brand{display:flex;align-items:center;gap:9px}
+  .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:var(--accent-dark);color:#fff;font-size:19px}
+  .topbar .tag{font-weight:550;text-align:right}
+  .panel{border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .hero{position:relative;overflow:hidden;padding:clamp(28px,5vw,52px);background:var(--accent-dark);color:#fff;isolation:isolate}
+  .hero::after{content:"";position:absolute;z-index:-1;inset:auto -60px -130px auto;width:350px;height:350px;border:52px solid #ffffff0b;border-radius:50%;box-shadow:0 0 0 35px #ffffff08}
+  .eyebrow{display:flex;align-items:center;gap:8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:#d3eadc;margin-bottom:18px}
+  .eyebrow::before{content:"";width:20px;height:2px;background:var(--warm);border-radius:3px}
+  .hero h1{font-size:clamp(2rem,6.6vw,3.8rem);max-width:660px;line-height:1.08;overflow-wrap:break-word}
+  .hero .subtitle{font-size:clamp(1.02rem,2.4vw,1.2rem);max-width:580px;margin-top:16px;color:#e4f0e9}
+  .hero-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:23px}
+  .hero-foot span{border:1px solid #ffffff35;border-radius:999px;padding:5px 12px;font-size:.85rem;color:#f1f8f3}
+  .intro-body{padding:clamp(20px,5vw,36px)}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  .stat{background:#f5f8f4;border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat strong{display:block;color:var(--accent-dark);font-size:clamp(1.15rem,4vw,1.6rem);line-height:1.2}
+  .stat span{font-size:.84rem;color:var(--muted);display:block;margin-top:5px}
+  .intro-body .intro-note{color:var(--muted);max-width:620px;margin:0 0 24px}
+  .primary,.secondary,.quiet{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 19px;border-radius:13px;font-weight:750;border:1px solid transparent;text-align:center;line-height:1.25}
+  .primary{background:var(--accent);color:white;box-shadow:0 4px 11px #12433117}
+  .primary:hover:not(:disabled){background:var(--accent-dark)}
+  .primary:disabled{background:#e2e8e3;color:#52635d;box-shadow:none}
+  .secondary{background:var(--surface);color:var(--accent-dark);border-color:#b7ccbe}
+  .secondary:hover:not(:disabled){background:var(--accent-soft)}
+  .secondary:disabled,.quiet:disabled{opacity:.6}
+  .quiet{color:var(--accent-dark);background:transparent}
+  .quiet:hover:not(:disabled){background:var(--accent-soft)}
+  .start-button{width:min(100%,330px);min-height:54px;font-size:1.06rem}
+  .footer{font-size:.79rem;text-align:center;color:var(--muted);margin:18px 0 0}
+  .quiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:.88rem;font-weight:750}
+  .quiz-head .round{color:var(--muted);font-weight:600}
+  .progress-track{height:9px;border-radius:999px;background:#dce7dc;overflow:hidden;margin-bottom:18px}
+  .progress-fill{background:var(--accent);height:100%;border-radius:999px;transition:width .3s ease}
+  .status-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-bottom:15px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;background:var(--accent-soft);color:var(--accent-dark);font-size:.8rem;font-weight:750}
+  .pill.muted{background:#eff2ed;color:var(--muted)}
+  .timer{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:750}
+  .progress-description{font-size:.8rem;color:var(--muted)}
+  .question-panel{padding:clamp(19px,4.4vw,34px)}
+  .question-panel h2{font-size:clamp(1.35rem,4.4vw,1.9rem);line-height:1.27;margin-bottom:10px}
+  .instructions{font-size:.95rem;color:var(--muted);margin-bottom:20px}
+  fieldset{margin:0;padding:0;border:0;min-width:0}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .options{display:grid;gap:10px}
+  .choice{position:relative;display:flex;align-items:center;gap:13px;padding:14px 15px;min-height:56px;border:1.5px solid var(--line);border-radius:13px;background:#fff;cursor:pointer;transition:background .15s,border-color .15s}
+  .choice:hover{border-color:var(--accent);background:#fafcf9}
+  .choice.selected{border-color:var(--accent);background:var(--accent-soft)}
+  .choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .choice input{margin:0;accent-color:var(--accent);width:22px;height:22px;flex:0 0 22px}
+  .choice .choice-text{flex:1;min-width:0;overflow-wrap:break-word}
+  .choice .choice-mark{font-size:.79rem;font-weight:750;flex:0 0 auto}
+  .choice.locked{cursor:default}
+  .choice.correct{border-color:#68a580;background:var(--success-soft);color:var(--success)}
+  .choice.wrong{border-color:#d28a91;background:var(--danger-soft);color:var(--danger)}
+  .choice.neutral{background:#f8f9f7}
+  .choice input:disabled{opacity:1}
+  .match-grid{display:grid;gap:12px}
+  .match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;border:1.5px solid var(--line);padding:12px;border-radius:13px}
+  .match-row label{font-weight:650;overflow-wrap:break-word}
+  .match-row select,.single-input{min-width:0;width:100%;border:1.5px solid #a9bcb0;border-radius:10px;background:#fff;color:var(--ink);padding:11px 12px;min-height:48px;font-size:1rem}
+  .match-row select:disabled,.single-input:disabled{opacity:1;color:var(--ink);background:#f5f7f4}
+  .match-row.correct{border-color:#68a580;background:var(--success-soft)}
+  .match-row.wrong{border-color:#d28a91;background:var(--danger-soft)}
+  .match-row .mark{grid-column:1/-1;font-size:.82rem;font-weight:700}
+  .match-row.correct .mark{color:var(--success)}
+  .match-row.wrong .mark{color:var(--danger)}
+  .input-area{max-width:480px}
+  .input-label{display:block;font-weight:650;margin-bottom:7px}
+  .single-input.correct{border-color:#68a580;background:var(--success-soft)}
+  .single-input.wrong{border-color:#d28a91;background:var(--danger-soft)}
+  .input-wrap{display:flex;align-items:center;gap:10px}
+  .unit{font-weight:700;color:var(--muted)}
+  .sort-list{list-style:none;padding:0;margin:0 0 15px;display:grid;gap:8px}
+  .sort-slot{display:flex;align-items:center;gap:12px;min-height:49px;padding:8px 12px;border:1px dashed #becfc2;border-radius:10px;background:#f8faf7;color:var(--muted)}
+  .sort-slot.filled{border-style:solid;border-color:#98bda4;background:var(--accent-soft);color:var(--ink)}
+  .sort-slot.correct{background:var(--success-soft);border-color:#68a580}
+  .sort-slot.wrong{background:var(--danger-soft);border-color:#d28a91}
+  .slot-num{flex:0 0 26px;height:26px;display:grid;place-items:center;background:#e1e9e1;color:var(--accent-dark);border-radius:8px;font-size:.85rem;font-weight:800}
+  .sort-title{font-size:.86rem;color:var(--muted);font-weight:700;margin:0 0 8px}
+  .sort-actions{display:grid;gap:8px}
+  .sort-btn{justify-content:flex-start;text-align:left;width:100%;font-weight:650}
+  .sort-btn:disabled{opacity:.52}
+  .sort-tools{display:flex;gap:6px;flex-wrap:wrap;margin:5px 0 0}
+  .sort-slot .step-mark{font-size:.8rem;font-weight:700;margin-left:auto}
+  .feedback{border-radius:14px;padding:16px 18px;margin-top:20px;border:1px solid;animation:appear .24s ease-out}
+  .feedback.success{background:var(--success-soft);border-color:#93c4a0;color:#174e36}
+  .feedback.error{background:var(--danger-soft);border-color:#e1afb4;color:#81212c}
+  .feedback.info{background:#f3f7f3;border-color:var(--line)}
+  .feedback h3{font-size:1.05rem;margin-bottom:7px}
+  .feedback p{font-size:.94rem;margin-top:5px}
+  .feedback .solution{font-weight:650;overflow-wrap:anywhere}
+  .question-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+  .question-actions .support{color:var(--muted);font-size:.8rem;max-width:55%}
+  .question-actions button{margin-left:auto;min-width:162px}
+  .result-hero{padding:clamp(23px,5vw,36px);background:var(--accent-dark);color:#fff}
+  .result-hero h1{font-size:clamp(1.65rem,5vw,2.5rem);margin-bottom:7px}
+  .result-hero p{color:#dcece1}
+  .result-body{padding:clamp(18px,4.3vw,34px)}
+  .score-layout{display:grid;grid-template-columns:160px minmax(0,1fr);gap:22px;align-items:center;margin-bottom:24px}
+  .score-ring{--percentage:0%;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--percentage),#e2e9e1 0)}
+  .score-ring-inner{width:125px;height:125px;border-radius:50%;display:grid;place-content:center;text-align:center;background:white}
+  .score-ring strong{font-size:2rem;color:var(--accent-dark);line-height:1.2;letter-spacing:-.04em}
+  .score-ring span{font-size:.8rem;color:var(--muted)}
+  .score-info h2{font-size:1.4rem;margin-bottom:8px}
+  .score-info p{color:var(--muted)}
+  .result-badge{display:inline-block;margin-top:12px;background:#faf0d2;border:1px solid #ddc57a;color:#694300;padding:6px 11px;border-radius:9px;font-weight:750;font-size:.86rem;animation:appear .35s ease}
+  .result-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 22px}
+  .result-summary div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .result-summary strong{font-size:1.25rem}
+  .result-summary span{font-size:.86rem;color:var(--muted);margin-left:7px}
+  .result-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+  .review-title{font-size:1.25rem;margin-bottom:12px}
+  .review-list{display:grid;gap:9px}
+  details.review{border:1px solid var(--line);border-radius:13px;overflow:hidden}
+  details.review summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 13px;font-weight:650;list-style:none;min-height:56px;line-height:1.4;overflow-wrap:anywhere}
+  details.review summary::-webkit-details-marker{display:none}
+  details.review summary::after{content:"+";font-size:1.2rem;margin-left:auto;flex:0 0 auto}
+  details.review[open] summary::after{content:"−"}
+  .review-dot{border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:0 0 26px;font-weight:900}
+  .review.good .review-dot{color:var(--success);background:var(--success-soft)}
+  .review.bad .review-dot{color:var(--danger);background:var(--danger-soft)}
+  .review-content{border-top:1px solid var(--line);padding:13px 15px 15px;background:#fafbf9;font-size:.91rem;overflow-wrap:anywhere}
+  .review-content p+p{margin-top:8px}
+  .review-content .given{color:var(--muted)}
+  .review-points{font-size:.8rem;color:var(--muted);font-weight:700;white-space:nowrap}
+  .notice{padding:12px 15px;background:#fdf4dd;color:#644711;border:1px solid #ebd69b;border-radius:12px;margin-bottom:17px}
+  .sr-live{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+  @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:520px){
+    .shell{padding-top:15px}.topbar{font-size:.8rem;margin-bottom:13px}.topbar .tag{font-size:.75rem}
+    .panel{border-radius:19px}.hero{padding:26px 20px}.hero-foot{margin-top:18px}
+    .stats{gap:7px}.stat{padding:10px 8px}.stat span{font-size:.75rem}
+    .match-row{grid-template-columns:1fr;gap:7px}.match-row .mark{grid-column:auto}
+    .choice{padding:12px 11px;gap:10px}.choice-mark{white-space:normal;max-width:85px}
+    .question-actions{flex-wrap:wrap}.question-actions .support{max-width:100%;flex:1 1 100%}
+    .question-actions button{width:100%;margin:0}
+    .score-layout{grid-template-columns:1fr;gap:14px;text-align:center}.score-ring{margin:auto}
+    .result-buttons button{width:100%}.review-points{font-size:.73rem}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">◎</span><span id="subject-label">Geographie · 8. Klasse</span></div>
+    <div class="tag">Wissenscheck</div>
+  </header>
+  <main id="app"></main>
+  <footer class="footer">Lernen ohne Anmeldung · Deine Ergebnisse werden nicht übertragen.</footer>
+</div>
+<noscript><p style="padding:20px">Bitte aktiviere JavaScript in deinem Browser, um das Quiz zu bearbeiten.</p></noscript>
+<script>
+"use strict";
+/* =============================================================
+   1. EINSTELLUNGEN – hier können Lehrkräfte das Quiz anpassen.
+   ============================================================= */
+const SETTINGS = {
+  title: "Brasilien im Wandel",
+  subtitle: "Verstädterung, Landflucht und das Leben in brasilianischen Städten",
+  subject: "Geographie",
+  grade: "8. Klasse",
+  duration: "5–8 Min.",
+  shuffleQuestions: true,        // false = Reihenfolge wie im Fragenkatalog
+  shuffleAnswers: true,          // betrifft Auswahl- und Zuordnungsoptionen
+  immediateFeedback: true,       // false = Lösungen erst am Ende der Runde
+  gamification: true,            // Auszeichnungen und Zwischenmeldungen
+  timeLimitSeconds: 0,           // 0 = kein Zeitlimit; z. B. 480 = 8 Minuten je Runde
+  theme: {
+    "--accent": "#17694f",
+    "--accent-dark": "#104631",
+    "--accent-soft": "#e5f2e9",
+    "--canvas": "#f3f5ef",
+    "--ink": "#172e2a",
+    "--warm": "#f1d58a"
+  }
+};
+/* =============================================================
+   2. FRAGENKATALOG – alle Aufgaben, Lösungen und Erklärungen.
+
+   type: single (eine Auswahl), multiple (mehrere Auswahlen),
+         truefalse, match (Zuordnung), sort (Reihenfolge),
+         text (kurzer Freitext/Lücke), number (Zahl).
+   points: maximal erreichbare Punkte; vollständig richtig = volle
+           Punkte, ansonsten 0. Die Punkte sind frei anpassbar.
+   options: eindeutige IDs; correct: richtige ID bzw. Array von IDs.
+   match: pairs = Zeilen mit richtiger Ziel-ID; options = Zielbegriffe.
+   sort: options = Schritte; correct = IDs in richtiger Reihenfolge.
+   text: accepted = zulässige Antworten; Groß-/Kleinschreibung,
+         Leerzeichen am Rand und abschließende Satzzeichen egal.
+   number: correct = Zahl, tolerance = zulässige Abweichung.
+   afb: Anforderungsbereich für die Lehrkraft (nicht angezeigt).
+
+   Fachliche Grundlage ausschließlich:
+   AB_Verstädterung_Lsg.pdf und AB_lateinamerikanische_Stadt_Lsg.pdf.
+   Zahlen in Q02 sind ausdrücklich fiktive Übungszahlen.
+   ============================================================= */
+const QUESTIONS = [
+  {
+    id:"q01", type:"single", afb:"I", points:1,
+    prompt:"Was beschreibt die Verstädterungsrate?",
+    options:[
+      {id:"a",text:"Wie schnell der Anteil der Stadtbevölkerung an der Gesamtbevölkerung über einen Zeitraum wächst."},
+      {id:"b",text:"Wie groß der Anteil der Bevölkerung ist, der zu einem bestimmten Zeitpunkt in Städten lebt."},
+      {id:"c",text:"Wie viele Menschen insgesamt in einem Land leben."},
+      {id:"d",text:"Wie dicht die Menschen innerhalb einer Stadt zusammenleben."}
+    ],
+    correct:"a",
+    explanation:"Die Verstädterungsrate beschreibt die Geschwindigkeit der Veränderung des Stadtbevölkerungsanteils. Der Verstädterungsgrad beschreibt dagegen den Anteil selbst."
+  },
+  {
+    id:"q02", type:"number", afb:"II", points:1,
+    prompt:"In einem fiktiven Beispiel leben 800 von insgesamt 1.000 Einwohnern in Städten. Wie hoch ist der Verstädterungsgrad?",
+    label:"Verstädterungsgrad (in Prozent)", unit:"%", correct:80, tolerance:0,
+    explanation:"Verstädterungsgrad = (Stadtbevölkerung ÷ Gesamtbevölkerung) × 100 = (800 ÷ 1.000) × 100 = 80 %."
+  },
+  {
+    id:"q03", type:"single", afb:"I", points:1,
+    prompt:"Welche Entwicklung ist typisch für Verstädterung?",
+    options:[
+      {id:"a",text:"Ein größerer Anteil der Bevölkerung lebt in Städten; die Städte dehnen sich aus."},
+      {id:"b",text:"Die Bevölkerung wächst ausschließlich in Dörfern, während Städte kleiner werden."},
+      {id:"c",text:"Die Stadtbevölkerung wächst im gleichen Verhältnis wie die Landbevölkerung."},
+      {id:"d",text:"Menschen ziehen innerhalb einer Stadt um, ohne dass sich der Stadtbevölkerungsanteil verändert."}
+    ],
+    correct:"a",
+    explanation:"Verstädterung bedeutet, dass ein immer größerer Anteil der Gesamtbevölkerung in Städten lebt. Diese können sich durch neue Häuser und Straßen auch flächenhaft ausdehnen."
+  },
+  {
+    id:"q04", type:"match", afb:"II", points:1,
+    prompt:"Ordne die drei Situationen dem Migrationsmodell zu.",
+    instructions:"Wähle zu jeder Situation den passenden Begriff aus. Alle Zuordnungen müssen stimmen.",
+    pairs:[
+      {id:"p1",text:"Im Dorf gibt es keine weiterführende Schule.",correct:"push"},
+      {id:"p2",text:"In der Stadt werden höhere Löhne erwartet.",correct:"pull"},
+      {id:"p3",text:"Die Reise in die Stadt ist zu teuer.",correct:"barrier"}
+    ],
+    options:[{id:"push",text:"Push-Faktor"},{id:"pull",text:"Pull-Faktor"},{id:"barrier",text:"Hindernis"}],
+    explanation:"Push-Faktoren bewegen Menschen zum Wegziehen, Pull-Faktoren ziehen sie in ein Zielgebiet, und Hindernisse erschweren den Umzug."
+  },
+  {
+    id:"q05", type:"multiple", afb:"I", points:1,
+    prompt:"Welche Erwartungen können Menschen dazu bewegen, aus ländlichen Gebieten in eine brasilianische Stadt zu ziehen?",
+    options:[
+      {id:"a",text:"Bessere medizinische Versorgung"},
+      {id:"b",text:"Arbeitsplätze und höhere Löhne"},
+      {id:"c",text:"Dürre und Missernten im Herkunftsgebiet"},
+      {id:"d",text:"Bessere Schul- und Ausbildungsmöglichkeiten"},
+      {id:"e",text:"Die große Entfernung zur Stadt"}
+    ],
+    correct:["a","b","d"],
+    explanation:"Erwartete Arbeitsplätze, Bildung und medizinische Versorgung sind Pull-Faktoren. Dürre im Herkunftsgebiet ist ein Push-Faktor; die Entfernung ist ein Hindernis."
+  },
+  {
+    id:"q06", type:"single", afb:"II", points:1,
+    prompt:"Viele Menschen ziehen in kurzer Zeit nach Rio. Dort gibt es aber nicht genügend Arbeitsplätze und Wohnraum. Welche Folge ist möglich?",
+    options:[
+      {id:"a",text:"Menschen bauen sich teilweise ohne Genehmigung einfache Unterkünfte. So können Slums entstehen."},
+      {id:"b",text:"Die fehlenden Arbeitsplätze führen automatisch dazu, dass der Zuzug sofort endet."},
+      {id:"c",text:"Die Stadt kann alle Zugezogenen in regulären Wohnungen unterbringen, weil sie wächst."},
+      {id:"d",text:"Die räumliche Trennung zwischen ärmeren und wohlhabenden Menschen nimmt zwangsläufig ab."}
+    ],
+    correct:"a",
+    explanation:"Wenn eine Stadt durch Landflucht schnell wächst, stehen häufig nicht ausreichend Arbeitsplätze und Wohnflächen zur Verfügung. Dann können informelle Siedlungen bzw. Armenviertel entstehen; in Brasilien werden solche Viertel als Favelas bezeichnet."
+  },
+  {
+    id:"q07", type:"text", afb:"I", points:1,
+    prompt:"Ergänze den Fachbegriff: Die Abwanderung von Menschen vom Land in die Stadt bezeichnet man als …",
+    label:"Fachbegriff", accepted:["Landflucht","Land-Flucht","Land Flucht"], solution:"Landflucht",
+    explanation:"Landflucht ist die durch Push- und Pull-Faktoren ausgelöste Abwanderung vom Land in die Stadt. Sie trägt zum Wachstum der Städte bei."
+  },
+  {
+    id:"q08", type:"sort", afb:"II", points:1,
+    prompt:"Bringe die mögliche Entwicklung infolge einer Dürre in eine logische Reihenfolge.",
+    instructions:"Tippe die vier Schritte nacheinander an. Beginne mit der Ursache.",
+    options:[
+      {id:"a",text:"Dürre macht die Felder unfruchtbar."},
+      {id:"b",text:"Die Ernte fällt aus; Einkommen und Nahrung fehlen."},
+      {id:"c",text:"Betroffene Menschen ziehen in die Stadt."},
+      {id:"d",text:"Die Stadt wächst durch den Zuzug."}
+    ],
+    correct:["a","b","c","d"],
+    explanation:"Dürre kann zu Missernten führen. Fehlende Lebensgrundlagen können Menschen zur Abwanderung bewegen. Der Zuzug trägt dann zum Wachstum der Städte bei."
+  },
+  {
+    id:"q09", type:"single", afb:"III", points:1,
+    prompt:"Valentina zieht nach Rio, weil sie eine Schule besuchen möchte. Dort geht sie zur Schule, ihre Klasse ist aber sehr groß. Wie beurteilst du ihre Situation?",
+    options:[
+      {id:"a",text:"Ihre Hoffnung hat sich teilweise erfüllt: Sie hat Zugang zu Bildung, erlebt aber auch Einschränkungen."},
+      {id:"b",text:"Ihre Hoffnung hat sich vollständig erfüllt, denn die Klassengröße zeigt, dass es keine Probleme gibt."},
+      {id:"c",text:"Ihre Hoffnung hat sich nicht erfüllt, weil sie in Rio überhaupt keine Bildung erhält."},
+      {id:"d",text:"Die Situation beweist, dass Bildung auf dem Land grundsätzlich besser ist als in der Stadt."}
+    ],
+    correct:"a",
+    explanation:"Valentina kann die Schule besuchen, doch die sehr große Klasse ist eine Einschränkung. Ein Umzug in die Stadt verbessert nicht automatisch alle Lebensbedingungen."
+  },
+  {
+    id:"q10", type:"multiple", afb:"I", points:1,
+    prompt:"Welche Merkmale können auf die Infrastruktur einer Favela zutreffen?",
+    options:[
+      {id:"a",text:"Schmale, teilweise unbefestigte Wege"},
+      {id:"b",text:"Mangelhafte Müllentsorgung und sanitäre Versorgung"},
+      {id:"c",text:"Offene, wetteranfällige Stromleitungen"},
+      {id:"d",text:"Flächendeckend gut ausgebaute Verkehrswege"},
+      {id:"e",text:"Eine gut ausgebaute Internetversorgung in allen Wohnbereichen"}
+    ],
+    correct:["a","b","c"],
+    explanation:"In Favelas ist die Infrastruktur häufig unzureichend ausgebaut. Dazu zählen schmale Wege, Probleme bei Müllentsorgung und sanitären Einrichtungen sowie wetteranfällige Stromleitungen. Die Verhältnisse können sich zwischen Favelas unterscheiden."
+  },
+  {
+    id:"q11", type:"single", afb:"II", points:1,
+    prompt:"Warum entscheiden sich manche wohlhabende Menschen für das Leben in einer Gated Community?",
+    options:[
+      {id:"a",text:"Sie wünschen sich Sicherheit in einem abgeschlossenen und bewachten Wohngebiet."},
+      {id:"b",text:"Sie möchten ohne Genehmigung eigene Häuser bauen."},
+      {id:"c",text:"Sie möchten bewusst ohne eigene Infrastruktur in einem Viertel leben."},
+      {id:"d",text:"Sie haben keinen Zugang zu regulären Wohnmöglichkeiten und müssen auf engem Raum bauen."}
+    ],
+    correct:"a",
+    explanation:"Gated Communities sind abgeschlossene und bewachte Wohngebiete, häufig mit eigener Infrastruktur. Ein wichtiger Grund für ihre Entstehung ist der Wunsch nach Sicherheit."
+  },
+  {
+    id:"q12", type:"match", afb:"I", points:1,
+    prompt:"Ordne die Elemente dem Strukturmodell der lateinamerikanischen Stadt zu.",
+    instructions:"Wähle für jedes Element den typischen Standort im Modell. Alle Zuordnungen müssen stimmen.",
+    pairs:[
+      {id:"p1",text:"Altstadt und moderne City mit Hochhäusern",correct:"center"},
+      {id:"p2",text:"Wohngebiete der Oberschicht",correct:"axis"},
+      {id:"p3",text:"Einkaufszentren und Industrieparks",correct:"ring"}
+    ],
+    options:[{id:"center",text:"Im Zentrum"},{id:"axis",text:"Entlang einer Hauptachse"},{id:"ring",text:"An Ringstraßen"}],
+    explanation:"Im Modell bilden Altstadt und moderne City das Zentrum. Die Oberschicht wohnt entlang einer Hauptachse; Einkaufszentren und Industrieparks liegen an Ringstraßen."
+  },
+  {
+    id:"q13", type:"truefalse", afb:"I", points:1,
+    prompt:"Favelas befinden sich im Modell der lateinamerikanischen Stadt ausschließlich am Stadtrand.",
+    correct:"false",
+    explanation:"Falsch. Favelas kommen sowohl am Stadtrand als auch in der Innenstadt vor."
+  },
+  {
+    id:"q14", type:"single", afb:"II", points:1,
+    prompt:"In einer Stadt liegt ein bewachtes, wohlhabendes Wohnviertel direkt neben einem Viertel mit großen Infrastrukturproblemen. Woran erkennt man hier die fragmentierte Stadt?",
+    options:[
+      {id:"a",text:"Räumlich benachbarte Viertel weisen sehr unterschiedliche Lebensbedingungen auf und sind voneinander abgegrenzt."},
+      {id:"b",text:"Das gesamte Stadtgebiet ist gleichmäßig ausgebaut, die Viertel unterscheiden sich kaum."},
+      {id:"c",text:"Alle wohlhabenden Menschen leben im Zentrum und alle ärmeren Menschen außerhalb der Stadt."},
+      {id:"d",text:"Beide Viertel haben dieselbe Infrastruktur, unterscheiden sich aber in ihrer Bevölkerungsdichte."}
+    ],
+    correct:"a",
+    explanation:"In einer fragmentierten Stadt liegen sehr unterschiedliche Teilräume nebeneinander. Besonders sichtbar wird dies durch die räumliche Abgrenzung von Arm und Reich."
+  },
+  {
+    id:"q15", type:"single", afb:"III", points:1,
+    prompt:"Du berätst ein Dorf im Nordosten Brasiliens. Viele junge Menschen ziehen weg, weil sie dort keinen Schulabschluss erwerben können. Welche Maßnahme setzt direkt an diesem Push-Faktor an?",
+    options:[
+      {id:"a",text:"Eine weiterführende Schule im Dorf einrichten."},
+      {id:"b",text:"Die Busverbindung in die Großstadt verbessern."},
+      {id:"c",text:"Neue Arbeitsplätze in der Großstadt fördern."},
+      {id:"d",text:"Im Dorf eine Arztpraxis eröffnen."}
+    ],
+    correct:"a",
+    explanation:"Eine weiterführende Schule ermöglicht Jugendlichen, ihren Schulabschluss vor Ort zu erwerben. Damit wird genau der genannte Push-Faktor abgeschwächt. Andere Maßnahmen können andere Probleme lösen."
+  }
+];
+
+/* =============================================================
+   3. QUIZ-LOGIK – ab hier sind normalerweise keine Änderungen nötig.
+   ============================================================= */
+const app = document.getElementById("app");
+const TYPE_LABELS = {single:"Einfachauswahl",multiple:"Mehrfachauswahl",truefalse:"Richtig oder falsch",match:"Zuordnung",sort:"Reihenfolge",text:"Lückentext",number:"Rechenaufgabe"};
+const DEFAULT_INSTRUCTIONS = {single:"Wähle genau eine Antwort aus.",multiple:"Wähle alle zutreffenden Antworten aus. Nur die vollständige Auswahl zählt.",truefalse:"Entscheide, ob die Aussage richtig oder falsch ist.",text:"Gib den passenden Fachbegriff ein.",number:"Gib die Zahl ohne Prozentzeichen ein."};
+const TF_OPTIONS = [{id:"true",text:"Richtig"},{id:"false",text:"Falsch"}];
+let round = [], cursor = 0, records = [], mode = "full", draft = null, locked = false;
+let timerId = null, deadline = 0, timedOut = false;
+let screen = "start";
+let renderedOptions = [];
+let controls = [], checkButton, feedbackBox, support;
+const totalPoints = qs => qs.reduce((sum,q)=>sum+q.points,0);
+const pointsEarned = () => records.reduce((sum,r)=>sum+r.points,0);
+const rightCount = () => records.filter(r=>r.correct).length;
+const byId = id => QUESTIONS.find(q=>q.id===id);
+const normalize = value => String(value ?? "").normalize("NFC").trim().toLocaleLowerCase("de-DE").replace(/[.!?]+$/g,"").trim().replace(/\s+/g," ");
+const shuffled = values => {
+  const a = [...values];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+};
+const optionText = (q,id) => (q.type==="truefalse"?TF_OPTIONS:q.options||[]).find(o=>o.id===id)?.text || "–";
+function el(tag, cls, content){
+  const node=document.createElement(tag);
+  if(cls) node.className=cls;
+  if(content!==undefined && content!==null) node.textContent=content;
+  return node;
+}
+function btn(label,cls,action){
+  const node=el("button",cls,label); node.type="button";
+  if(action) node.addEventListener("click",action);
+  return node;
+}
+function add(parent,...children){parent.append(...children);return parent;}
+function focusTitle(node){node.tabIndex=-1;node.focus({preventScroll:true});}
+function goTop(){window.scrollTo(0,0);}
+function say(text){
+  let node=document.getElementById("announcement");
+  if(node)node.textContent=text;
+}
+function mount(...children){
+  app.replaceChildren(...children);
+  const live=el("div","sr-live");
+  live.id="announcement";live.setAttribute("role","status");live.setAttribute("aria-live","polite");app.append(live);
+}
+function getOptions(q){
+  if(q.type==="truefalse")return [...TF_OPTIONS];
+  if(q.type==="sort"){
+    const shuffledOptions=shuffled(q.options);
+    // Die Ausgangsauswahl zeigt nicht bereits die vollständige Lösung.
+    if(shuffledOptions.length>1 && shuffledOptions.every((o,i)=>o.id===q.correct[i])){
+      [shuffledOptions[0],shuffledOptions[1]]=[shuffledOptions[1],shuffledOptions[0]];
+    }
+    return shuffledOptions;
+  }
+  return SETTINGS.shuffleAnswers?shuffled(q.options||[]):[...(q.options||[])];
+}
+function emptyDraft(q){
+  if(q.type==="multiple" || q.type==="sort")return [];
+  if(q.type==="match")return Object.fromEntries(q.pairs.map(p=>[p.id,""]));
+  return "";
+}
+function ready(q,a){
+  if(q.type==="single"||q.type==="truefalse")return Boolean(a);
+  if(q.type==="multiple")return a.length>0;
+  if(q.type==="match")return q.pairs.every(p=>Boolean(a[p.id]));
+  if(q.type==="sort")return a.length===q.options.length;
+  if(q.type==="number")return /^-?\d+(?:[.,]\d+)?%?$/.test(String(a).trim());
+  return String(a).trim().length>0;
+}
+function evaluate(q,a){
+  if(a===null || !ready(q,a))return false;
+  switch(q.type){
+    case "single":case "truefalse":return a===q.correct;
+    case "multiple":return a.length===q.correct.length && q.correct.every(id=>a.includes(id));
+    case "match":return q.pairs.every(p=>a[p.id]===p.correct);
+    case "sort":return q.correct.every((id,i)=>a[i]===id);
+    case "text":return q.accepted.some(s=>normalize(s)===normalize(a));
+    case "number":return Math.abs(Number(String(a).trim().replace("%","").replace(",","."))-q.correct)<=(q.tolerance||0);
+    default:return false;
+  }
+}
+function solutionText(q){
+  switch(q.type){
+    case "single":case "truefalse":return optionText(q,q.correct);
+    case "multiple":return q.correct.map(id=>optionText(q,id)).join(" · ");
+    case "match":return q.pairs.map(p=>p.text+" → "+optionText(q,p.correct)).join(" | ");
+    case "sort":return q.correct.map((id,i)=>(i+1)+". "+optionText(q,id)).join(" → ");
+    case "text":return q.solution||q.accepted[0];
+    case "number":return String(q.correct).replace(".",",")+(q.unit?" "+q.unit:"");
+  }
+}
+function answerText(q,a){
+  if(a===null || !ready(q,a))return "Nicht beantwortet";
+  switch(q.type){
+    case "single":case "truefalse":return optionText(q,a);
+    case "multiple":return a.map(id=>optionText(q,id)).join(" · ");
+    case "sort":return a.map((id,i)=>(i+1)+". "+optionText(q,id)).join(" → ");
+    case "match":return q.pairs.map(p=>p.text+" → "+optionText(q,a[p.id])).join(" | ");
+    case "text":return String(a).trim();
+    case "number":return String(a).trim().replace(/%$/,"").trim()+(q.unit?" "+q.unit:"");
+  }
+}
+function stopTimer(){if(timerId!==null)clearInterval(timerId);timerId=null;deadline=0;}
+function secondsLeft(){return Math.max(0,Math.ceil((deadline-Date.now())/1000));}
+function timerText(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function tick(){
+  if(screen!=="quiz" || !deadline)return;
+  const left=secondsLeft(), timer=document.getElementById("timer");
+  if(timer)timer.textContent="Restzeit: "+timerText(left);
+  if(left===0)expire();
+}
+function expire(){
+  if(screen!=="quiz")return;
+  timedOut=true;
+  const answered=new Set(records.map(r=>r.id));
+  for(const id of round)if(!answered.has(id))records.push({id,answer:null,correct:false,points:0});
+  stopTimer();showResults();
+}
+function startRound(ids=QUESTIONS.map(q=>q.id),kind="full"){
+  stopTimer();
+  round=SETTINGS.shuffleQuestions?shuffled(ids):[...ids];
+  cursor=0;records=[];mode=kind;timedOut=false;locked=false;screen="quiz";
+  if(SETTINGS.timeLimitSeconds>0){
+    deadline=Date.now()+SETTINGS.timeLimitSeconds*1000;
+    timerId=setInterval(tick,250);
+  }
+  renderQuestion();
+}
+function startScreen(){
+  stopTimer();screen="start";
+  const hero=el("section","hero");
+  add(hero,el("div","eyebrow","Geographie · Brasilien"),el("h1","",SETTINGS.title),el("p","subtitle",SETTINGS.subtitle));
+  const heroFoot=el("div","hero-foot");
+  add(heroFoot,el("span","","Landflucht"),el("span","","Push & Pull"),el("span","","Favelas & Gated Communities"));
+  hero.append(heroFoot);
+  const body=el("div","intro-body"),stats=el("div","stats");
+  for(const [value,label] of [[QUESTIONS.length,"Fragen"],[SETTINGS.duration,"Bearbeitungszeit"],[totalPoints(QUESTIONS),"Max. Punkte"]]){
+    stats.append(add(el("div","stat"),el("strong","",value),el("span","",label)));
+  }
+  let intro="Überprüfe dein Wissen! ";
+  intro+=SETTINGS.immediateFeedback?"Nach jeder Antwort erhältst du eine kurze Erklärung. ":"Deine Lösungen und Erklärungen siehst du am Ende. ";
+  intro+="Für eine vollständig richtige Aufgabe erhältst du die vorgesehenen Punkte. Wiederhole am Ende gezielt die Aufgaben, bei denen du noch unsicher bist.";
+  if(SETTINGS.timeLimitSeconds>0)intro+=" Diese Runde hat ein Zeitlimit von "+timerText(SETTINGS.timeLimitSeconds)+" (Min:Sek).";
+  else intro+=" Bearbeite das Quiz in deinem eigenen Tempo.";
+  const start=btn("Quiz starten  →","primary start-button",()=>startRound());
+  add(body,stats,el("p","intro-note",intro),start);
+  mount(add(el("article","panel"),hero,body));goTop();
+}
+function progressBar(){
+  const upper=el("div","quiz-head");
+  add(upper,el("span","","Frage "+(cursor+1)+" von "+round.length),el("span","round",mode==="retry"?"Fehlertraining":"Wissensüberprüfung"));
+  const track=el("div","progress-track");track.setAttribute("role","progressbar");
+  track.setAttribute("aria-label","Bearbeitungsfortschritt");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(round.length));track.setAttribute("aria-valuenow",String(records.length));
+  const fill=el("div","progress-fill");fill.style.width=(records.length/round.length*100)+"%";track.append(fill);
+  return [upper,track];
+}
+function updateProgress(){
+  const track=document.querySelector(".progress-track");
+  if(track){track.setAttribute("aria-valuenow",String(records.length));track.firstElementChild.style.width=(records.length/round.length*100)+"%";}
+  const status=document.getElementById("progress-description");
+  if(status)status.textContent=records.length+" von "+round.length+" beantwortet";
+  const score=document.getElementById("live-score");
+  if(score)score.textContent=pointsEarned()+" Punkte";
+}
+function onDraftChange(q){
+  if(!locked && checkButton)checkButton.disabled=!ready(q,draft);
+  if(!locked && support){
+    support.textContent=ready(q,draft)?"Bereit zum Bestätigen.":"Bestätige, sobald du fertig bist.";
+  }
+}
+function renderQuestion(){
+  if(screen!=="quiz")return;
+  if(deadline && secondsLeft()===0){expire();return;}
+  const q=byId(round[cursor]);
+  locked=false;draft=emptyDraft(q);renderedOptions=getOptions(q);controls=[];
+  const statusRow=el("div","status-row");
+  add(statusRow,el("span","pill",TYPE_LABELS[q.type]),el("span","progress-description",q.points+" "+(q.points===1?"Punkt":"Punkte")+" möglich"));
+  const progressStatus=el("span","progress-description",records.length+" von "+round.length+" beantwortet");progressStatus.id="progress-description";statusRow.append(progressStatus);
+  if(SETTINGS.immediateFeedback){
+    const score=el("span","pill muted",pointsEarned()+" Punkte");score.id="live-score";statusRow.append(score);
+  }
+  if(deadline){const timer=el("span","timer","Restzeit: "+timerText(secondsLeft()));timer.id="timer";statusRow.append(timer);}
+  const title=el("h2","",q.prompt);title.id="question-title";
+  const instructions=el("p","instructions",q.instructions||DEFAULT_INSTRUCTIONS[q.type]||"Bearbeite die Aufgabe vollständig.");instructions.id="question-instructions";
+  const form=el("form","");form.noValidate=true;
+  form.setAttribute("aria-labelledby","question-title");form.setAttribute("aria-describedby","question-instructions");
+  const area=el("div","answer-area");form.append(area);
+  feedbackBox=el("div","");feedbackBox.hidden=true;form.append(feedbackBox);
+  const actions=el("div","question-actions");
+  support=el("p","support","Bestätige, sobald du fertig bist.");
+  checkButton=el("button","primary","Antwort bestätigen");checkButton.type="submit";checkButton.disabled=true;
+  add(actions,support,checkButton);form.append(actions);
+  form.addEventListener("submit",event=>{event.preventDefault();confirmAnswer(q);});
+  const panel=add(el("section","panel question-panel"),statusRow,title,instructions,form);
+  mount(...progressBar(),panel);
+  // Die Antwort-Elemente werden erst nach dem Einfügen in den DOM aufgebaut.
+  if(["single","multiple","truefalse"].includes(q.type))renderChoices(q,area);
+  else if(q.type==="match")renderMatch(q,area);
+  else if(q.type==="sort")renderSort(q,area);
+  else renderInput(q,area);
+  goTop();focusTitle(title);
+}
+function renderChoices(q,area){
+  const fs=el("fieldset","options");fs.append(el("legend","sr-only","Antwortmöglichkeiten"));
+  const multiple=q.type==="multiple";
+  for(const opt of renderedOptions){
+    const label=el("label","choice");label.dataset.option=opt.id;
+    const input=el("input");input.type=multiple?"checkbox":"radio";input.name="answer";input.value=opt.id;
+    const txt=el("span","choice-text",opt.text);
+    input.addEventListener("change",()=>{
+      if(locked)return;
+      if(multiple)draft=Array.from(fs.querySelectorAll("input:checked")).map(i=>i.value);
+      else draft=input.value;
+      for(const row of fs.querySelectorAll(".choice"))row.classList.toggle("selected",row.querySelector("input").checked);
+      onDraftChange(q);
+    });
+    controls.push(input);add(label,input,txt);fs.append(label);
+  }
+  area.append(fs);
+}
+function renderMatch(q,area){
+  const fs=el("fieldset","match-grid");fs.append(el("legend","sr-only","Zuordnungen"));
+  for(const p of q.pairs){
+    const row=el("div","match-row");row.dataset.pair=p.id;
+    const label=el("label","",p.text);label.htmlFor="pair-"+p.id;
+    const select=el("select");select.id=label.htmlFor;
+    const blank=el("option","","Bitte zuordnen");blank.value="";blank.disabled=true;blank.selected=true;select.append(blank);
+    for(const o of renderedOptions){const opt=el("option","",o.text);opt.value=o.id;select.append(opt);}
+    select.addEventListener("change",()=>{if(!locked){draft[p.id]=select.value;onDraftChange(q);}});
+    controls.push(select);add(row,label,select);fs.append(row);
+  }
+  area.append(fs);
+}
+function renderInput(q,area){
+  const wrapper=el("div","input-area");
+  const label=el("label","input-label",q.label||"Deine Antwort");label.htmlFor="short-answer";
+  const input=el("input","single-input");input.id="short-answer";input.type="text";input.autocomplete="off";input.spellcheck=false;input.setAttribute("autocapitalize","off");input.maxLength=100;
+  if(q.type==="number")input.inputMode="decimal";
+  input.addEventListener("input",()=>{if(!locked){draft=input.value;onDraftChange(q);}});
+  const inner=add(el("div","input-wrap"),input);
+  if(q.unit)inner.append(el("span","unit",q.unit));
+  controls.push(input);add(wrapper,label,inner);area.append(wrapper);
+}
+function renderSort(q,area){
+  const list=el("ol","sort-list");list.setAttribute("aria-label","Deine Reihenfolge");
+  const choices=el("div","sort-actions"),tools=el("div","sort-tools");
+  const undo=btn("Letzten Schritt entfernen","quiet",()=>{if(locked||!draft.length)return;const id=draft.pop();update();buttons.get(id).focus();});
+  const reset=btn("Reihenfolge leeren","quiet",()=>{if(locked)return;draft=[];update();buttons.values().next().value?.focus();});
+  const buttons=new Map();
+  function update(){
+    list.replaceChildren();
+    for(let i=0;i<q.options.length;i++){
+      const id=draft[i];
+      const row=add(el("li","sort-slot"+(id?" filled":"")),el("span","slot-num",i+1),el("span","",id?optionText(q,id):"Noch nicht gewählt"));row.dataset.slot=String(i);list.append(row);
+    }
+    for(const [id,b] of buttons){b.disabled=locked||draft.includes(id);b.textContent=(draft.includes(id)?"✓ ":"+ ")+optionText(q,id);}
+    undo.disabled=locked||draft.length===0;reset.disabled=undo.disabled;
+    onDraftChange(q);
+  }
+  for(const o of renderedOptions){
+    const b=btn("+ "+o.text,"secondary sort-btn",()=>{
+      if(locked||draft.includes(o.id))return;
+      draft.push(o.id);update();
+      const next=[...buttons.values()].find(x=>!x.disabled);(next||checkButton).focus();
+      say("Schritt "+draft.length+" gesetzt: "+o.text);
+    });
+    b.dataset.option=o.id;buttons.set(o.id,b);choices.append(b);controls.push(b);
+  }
+  controls.push(undo,reset);
+  add(tools,undo,reset);add(area,list,el("p","sort-title","Verfügbare Schritte"),choices,tools);
+  update();
+}
+function highlightAnswer(q,a){
+  if(["single","multiple","truefalse"].includes(q.type)){
+    const correctIds=q.type==="multiple"?q.correct:[q.correct];
+    const chosen=q.type==="multiple"?a:[a];
+    for(const label of document.querySelectorAll(".choice")){
+      const id=label.dataset.option;
+      label.classList.add("locked");
+      if(correctIds.includes(id)){
+        label.classList.add("correct");label.append(el("span","choice-mark",chosen.includes(id)?"✓ Richtig":"✓ Lösung"));
+      }else if(chosen.includes(id)){
+        label.classList.add("wrong");label.append(el("span","choice-mark","✕ Falsch"));
+      }else label.classList.add("neutral");
+    }
+  } else if(q.type==="match"){
+    for(const row of document.querySelectorAll(".match-row")){
+      const p=q.pairs.find(x=>x.id===row.dataset.pair), correct=a[p.id]===p.correct;
+      row.classList.add(correct?"correct":"wrong");
+      row.append(el("span","mark",correct?"✓ Richtig":"✕ Richtig wäre: "+optionText(q,p.correct)));
+    }
+  } else if(q.type==="sort"){
+    for(const row of document.querySelectorAll(".sort-slot")){
+      const i=Number(row.dataset.slot),correct=a[i]===q.correct[i];
+      row.classList.add(correct?"correct":"wrong");
+      row.append(el("span","step-mark",correct?"✓ Richtig":"✕ Falsche Position"));
+    }
+  }else{
+    document.querySelector(".single-input")?.classList.add(evaluate(q,a)?"correct":"wrong");
+  }
+}
+function confirmAnswer(q){
+  if(screen!=="quiz"||locked||q.id!==round[cursor]||!ready(q,draft))return;
+  if(deadline&&secondsLeft()===0){expire();return;}
+  locked=true;checkButton.disabled=true;
+  const snapshot=JSON.parse(JSON.stringify(draft));
+  const correct=evaluate(q,snapshot);
+  records.push({id:q.id,answer:snapshot,correct,points:correct?q.points:0});
+  controls.forEach(c=>c.disabled=true);
+  updateProgress();
+  feedbackBox.hidden=false;
+  feedbackBox.className="feedback "+(SETTINGS.immediateFeedback?(correct?"success":"error"):"info");
+  const head=el("h3","",SETTINGS.immediateFeedback?(correct?"✓ Richtig! +"+q.points+" "+(q.points===1?"Punkt":"Punkte"):"✕ Noch nicht richtig"):"✓ Antwort gespeichert");
+  feedbackBox.append(head);
+  if(SETTINGS.immediateFeedback){
+    highlightAnswer(q,snapshot);
+    if(!correct)feedbackBox.append(el("p","solution","Richtige Lösung: "+solutionText(q)));
+    feedbackBox.append(el("p","",q.explanation));
+  } else {
+    feedbackBox.append(el("p","","Die Lösung und Erklärung erscheinen in der Auswertung."));
+  }
+  if(SETTINGS.gamification && cursor+1<round.length && (cursor+1)===Math.ceil(round.length/2)){
+    feedbackBox.append(el("p","","Halbzeit! Gut, dass du dranbleibst."));
+  }
+  support.textContent=cursor===round.length-1?"Du hast alle Fragen bearbeitet.":"Deine Antwort ist gespeichert.";
+  const next=btn(cursor===round.length-1?"Auswertung anzeigen →":"Nächste Frage →","primary",()=>{
+    if(!locked || screen!=="quiz")return;
+    if(deadline && secondsLeft()===0){expire();return;}
+    if(cursor===round.length-1){stopTimer();showResults();}
+    else{cursor++;renderQuestion();}
+  });
+  checkButton.replaceWith(next);checkButton=next;
+  // Fokus auf die Rückmeldung: Ergebnis steht auch ohne Farben zur Verfügung.
+  focusTitle(head);head.scrollIntoView({block:"nearest"});
+}
+function performanceMessage(pct){
+  if(pct===100)return ["Hervorragend!","Du hast in dieser Runde alle Aufgaben richtig gelöst."];
+  if(pct>=80)return ["Sehr gut gemacht!","Du beherrschst schon den Großteil der Inhalte. Wiederhole noch deine Fehler."];
+  if(pct>=60)return ["Gut unterwegs!","Die Grundlagen sitzen teilweise. Nutze das Fehlertraining, um sicherer zu werden."];
+  return ["Bleib dran!","Mit den Erklärungen kannst du gezielt lernen und die Aufgaben erneut versuchen."];
+}
+function showResults(){
+  stopTimer();screen="results";locked=true;
+  const qs=round.map(byId),earned=pointsEarned(),max=totalPoints(qs),pct=Math.round(max?earned/max*100:0),right=rightCount(),wrong=round.length-right;
+  const [headline,message]=performanceMessage(max?earned/max*100:0);
+  const hero=add(el("div","result-hero"),el("div","eyebrow",mode==="retry"?"Fehlertraining abgeschlossen":"Wissenscheck abgeschlossen"),el("h1","",headline),el("p","",message));
+  const body=el("div","result-body");
+  if(timedOut)body.append(el("p","notice","Die Zeit ist abgelaufen. Nicht bestätigte Aufgaben zählen als nicht beantwortet."));
+  const ring=el("div","score-ring");ring.style.setProperty("--percentage",pct+"%");ring.setAttribute("role","img");ring.setAttribute("aria-label",pct+" Prozent erreicht");
+  ring.append(add(el("div","score-ring-inner"),el("strong","",pct+" %"),el("span","","Ergebnis")));
+  const info=add(el("div","score-info"),el("h2","",earned+" von "+max+" Punkten"),el("p","",mode==="retry"?"Ergebnis dieser Wiederholungsrunde.":"Dein Ergebnis für das gesamte Quiz."));
+  if(SETTINGS.gamification&&earned===max)info.append(el("span","result-badge","★ "+(mode==="retry"?"Fehlertraining gemeistert":"Brasilien-Expertin / Brasilien-Experte")));
+  else if(SETTINGS.gamification&&earned/max>=.8)info.append(el("span","result-badge","★ Fast am Ziel"));
+  add(body,add(el("div","score-layout"),ring,info));
+  const summary=el("div","result-summary");
+  add(summary,add(el("div",""),el("strong","","✓ "+right),el("span","","Richtig")),add(el("div",""),el("strong","","✕ "+wrong),el("span","","Nicht richtig")));
+  body.append(summary);
+  const buttons=el("div","result-buttons"),wrongIds=records.filter(r=>!r.correct).map(r=>r.id);
+  if(wrongIds.length)buttons.append(btn("Fehler wiederholen ("+wrongIds.length+")","primary",()=>startRound(wrongIds,"retry")));
+  buttons.append(btn("Gesamtes Quiz neu starten",wrongIds.length?"secondary":"primary",()=>startRound()));
+  body.append(buttons);
+  const reviewHeader=el("h2","review-title","Antworten im Überblick");reviewHeader.id="review-title";
+  const reviewList=el("div","review-list");
+  for(const [i,r] of records.entries()){
+    const q=byId(r.id),details=el("details","review "+(r.correct?"good":"bad"));
+    const status=el("span","review-dot",r.correct?"✓":"✕");status.setAttribute("aria-label",r.correct?"Richtig":"Nicht richtig");
+    const title=el("span","",(i+1)+". "+q.prompt);
+    const points=el("span","review-points",r.points+"/"+q.points+" P.");
+    const header=add(el("summary",""),status,title,points);
+    const detail=el("div","review-content");
+    add(detail,el("p","given","Deine Antwort: "+answerText(q,r.answer)),el("p","solution","Richtige Lösung: "+solutionText(q)),el("p","",q.explanation));
+    add(details,header,detail);reviewList.append(details);
+  }
+  const reviewActions=el("div","result-buttons");
+  if(wrong)reviewActions.append(btn("Fehler und Erklärungen ansehen","secondary",()=>{
+    const wrongRows=reviewList.querySelectorAll("details.bad");wrongRows.forEach(d=>d.open=true);
+    wrongRows[0]?.querySelector("summary")?.focus({preventScroll:true});wrongRows[0]?.scrollIntoView({block:"start"});
+  }));
+  reviewActions.append(btn("Alle Antworten öffnen","quiet",()=>{
+    const rows=[...reviewList.querySelectorAll("details")];
+    const open=rows.some(d=>!d.open);rows.forEach(d=>d.open=open);
+    const toggle=reviewActions.lastElementChild;toggle.textContent=open?"Alle Antworten schließen":"Alle Antworten öffnen";
+  }));
+  add(body,reviewHeader,reviewActions,reviewList);
+  mount(add(el("article","panel"),hero,body));goTop();focusTitle(hero.querySelector("h1"));
+}
+
+/* Start: keine externen Ressourcen, keine Speicherung oder Übertragung. */
+for(const [key,value] of Object.entries(SETTINGS.theme))document.documentElement.style.setProperty(key,value);
+document.getElementById("subject-label").textContent=SETTINGS.subject+" · "+SETTINGS.grade;
+document.title=SETTINGS.title+" – "+SETTINGS.subject+"-Quiz";
+startScreen();
+</script>
+</body>
+</html>
